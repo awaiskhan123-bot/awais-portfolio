@@ -9145,3 +9145,70 @@ textarea::placeholder {
     font-size: 0.78rem;
   }
 }
+
+/* =========================================
+   FINAL MOBILE NAVBAR FIX
+   ========================================= */
+
+@media (max-width: 900px) {
+  .navbar .nav-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .navbar .desktop-menu {
+    display: none !important;
+  }
+
+  .navbar .nav-actions {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .navbar .nav-theme {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .navbar .hamburger {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .navbar .mobile-nav-drawer {
+    display: block !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    width: calc(100% - 16px);
+  }
+
+  .navbar .nav-container {
+    padding-inline: 10px;
+  }
+
+  .navbar .nav-actions {
+    gap: 6px;
+  }
+
+  .navbar .nav-theme,
+  .navbar .hamburger {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+}
