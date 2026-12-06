@@ -115,7 +115,7 @@ export default function Hero() {
         <div className="hero-visual">
           <div className="profile-frame">
             <div className="glow-ring" aria-hidden="true"></div>
-            <img src="/images/awais.png" alt="Muhammad Awais — Machine Learning Engineer" width="400" height="400" />
+            <img src="/images/awais.jpg" alt="Muhammad Awais — Machine Learning Engineer" width="400" height="400" />
 
             {/* Floating Floating AI Technology Cards */}
             <div className="floating-badge badge-top-left glass-panel" aria-hidden="true">
