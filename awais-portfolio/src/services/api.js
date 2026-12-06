@@ -1,86 +1,98 @@
+
 const DEFAULT_BASE = 'http://127.0.0.1:8000';
-const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_TIMEOUT_MS = 60000;
 
 export function getApiBaseUrl() {
   const configured = import.meta.env.VITE_API_BASE_URL;
-  return configured ? configured.replace(/\/$/, '') : DEFAULT_BASE;
+
+  return (configured || DEFAULT_BASE).replace(/\/+$/, '');
 }
 
-/**
- * Check backend health status
- */
-export async function checkBackendHealth({ timeout = 5000 } = {}) {
-  const base = getApiBaseUrl();
+// Check FastAPI health
+export async function checkBackendHealth({ timeout = 10000 } = {}) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const response = await fetch(`${base}/`, {
-      method: 'GET',
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeoutId);
-    return response.ok;
+    const response = await fetch(
+      `${getApiBaseUrl()}/health`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      }
+    );
+
+    if (!response.ok) return false;
+
+    const data = await response.json();
+    return data.status === 'ok';
+
   } catch (error) {
-    clearTimeout(timeoutId);
+    console.error('Backend health check failed:', error);
     return false;
+
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
-/**
- * Send chat message to FastAPI backend with timeout & validation
- */
-export async function sendChatMessage(message, { timeout = DEFAULT_TIMEOUT_MS } = {}) {
+// Send message to FastAPI / Gemini
+export async function sendChatMessage(
+  message,
+  { timeout = DEFAULT_TIMEOUT_MS } = {}
+) {
   if (!message || typeof message !== 'string' || !message.trim()) {
     throw new Error('Message cannot be empty.');
   }
 
-  const base = getApiBaseUrl();
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const response = await fetch(`${base}/chat`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({ message: message.trim() }),
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!response.ok) {
-      let errorDetail = '';
-      try {
-        const errorJson = await response.json();
-        errorDetail = errorJson.detail || errorJson.message || '';
-      } catch {
-        errorDetail = await response.text().catch(() => '');
+    const response = await fetch(
+      `${getApiBaseUrl()}/chat`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          message: message.trim(),
+        }),
       }
-      throw new Error(errorDetail || `Backend returned status ${response.status}`);
-    }
+    );
 
     const data = await response.json();
 
-    if (!data || typeof data !== 'object') {
-      throw new Error('Invalid JSON payload received from backend.');
+    if (!response.ok) {
+      throw new Error(
+        data.detail || `Backend returned status ${response.status}`
+      );
     }
 
-    const reply = data.reply ?? data.response ?? data.message;
-    if (!reply) {
-      throw new Error('No reply field returned by backend.');
+    if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+      throw new Error('Invalid AI response received from backend.');
     }
 
-    return String(reply).trim();
+    return data.reply.trim();
+
   } catch (error) {
-    clearTimeout(timeoutId);
+    console.error('AI Chat API Error:', error);
+
     if (error.name === 'AbortError') {
-      throw new Error('Backend request timed out (15s). Please check server connectivity.');
+      throw new Error(
+        'The AI request timed out. Please try again.'
+      );
     }
+
     throw error;
+
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
