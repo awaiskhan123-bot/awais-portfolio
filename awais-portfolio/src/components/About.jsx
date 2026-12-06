@@ -105,7 +105,7 @@ export default function About() {
 
               <div className="about-image-wrap">
                 <img
-                  src="/images/awais.png"
+                  src="/images/awais.jpg"
                   alt="Muhammad Awais"
                   width="320"
                   height="400"
