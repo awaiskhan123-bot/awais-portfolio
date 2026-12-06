@@ -9112,3 +9112,35 @@ textarea::placeholder {
     grid-template-columns: 1fr
   }
 }
+
+/* ===== Navbar: full-width links, bigger text ===== */
+@media (min-width: 901px) {
+  .navbar .desktop-menu {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    /* spreads links evenly, no empty gap */
+    margin: 0 14px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .navbar .nav-link {
+    padding: 0.5rem clamp(0.5rem, 0.9vw, 1rem);
+    font-size: clamp(0.8rem, 1.05vw, 1rem);
+    /* bigger on wide screens */
+    font-weight: 700;
+  }
+
+  .navbar .nav-cv {
+    padding: 0.55rem 1.2rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* narrower laptops: keep everything on one line */
+@media (min-width: 901px) and (max-width: 1250px) {
+  .navbar .nav-link {
+    padding: 0.45rem 0.45rem;
+    font-size: 0.78rem;
+  }
+}
